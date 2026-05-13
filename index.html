@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alin Salon - ফ্রি সার্ভিস কনটেস্ট</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    margin: 0; padding: 20px;
+  }
+  .container {
+    max-width: 500px; margin: auto; background: white;
+    padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  h1 { color: #d63384; text-align: center; font-size: 24px; }
+  .offer {
+    background: #fff3cd; padding: 15px; border-radius: 10px;
+    text-align: center; margin: 15px 0; border: 2px dashed #ffc107;
+  }
+  input, select {
+    width: 100%; padding: 12px; margin: 8px 0;
+    border: 2px solid #ddd; border-radius: 10px; font-size: 16px;
+  }
+  button {
+    width: 100%; padding: 15px; background: #d63384; color: white;
+    border: none; border-radius: 10px; font-size: 18px; font-weight: bold;
+    cursor: pointer; margin-top: 10px;
+  }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  .counter {
+    text-align: center; font-size: 20px; font-weight: bold; color: #d63384;
+  }
+  .winner {
+    background: #d4edda; padding: 20px; border-radius: 10px;
+    text-align: center; margin-top: 20px; display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎀 MAY DHAMAKA CONTEST 🎀</h1>
+  <div class="offer">
+    <h2>১০ জনের মধ্যে ১ জন পাবেন</h2>
+    <h3>FREE HYDRA FACIAL</h3>
+    <p>মূল্য ৳2500 - একদম ফ্রি!</p>
+  </div>
+
+  <div class="counter">এখন পর্যন্ত এপ্লাই করেছে: <span id="count">0</span>/10</div>
+  
+  <div id="formDiv">
+    <input type="text" id="name" placeholder="আপনার নাম" required>
+    <input type="tel" id="phone" placeholder="ফোন নাম্বার" required>
+    <select id="service">
+      <option value="">কোন সার্ভিস চান?</option>
+      <option>Hydra Facial</option>
+      <option>Bridal Makeup</option>
+      <option>Party Makeup</option>
+    </select>
+    <button onclick="applyNow()" id="applyBtn">এপ্লাই করুন</button>
+  </div>
+
+  <div id="winnerDiv" class="winner">
+    <h2>🎉 বিজয়ী ঘোষণা 🎉</h2>
+    <p id="winnerText"></p>
+    <p>আপনাকে WhatsApp এ কল করা হবে</p>
+  </div>
+
+  <p style="text-align:center; margin-top:20px; font-size:14px;">
+    📍 আলিন মেকআপ স্টুডিও, আব্দুলাপুর<br>
+    📞 01600352589
+  </p>
+</div>
+
+<script>
+// LocalStorage দিয়ে ডেটা সেভ হবে
+let participants = JSON.parse(localStorage.getItem('participants') || '[]');
+document.getElementById('count').innerText = participants.length;
+
+if(participants.length >= 10) {
+  document.getElementById('formDiv').style.display = 'none';
+  pickWinner();
+}
+
+function applyNow() {
+  let name = document.getElementById('name').value;
+  let phone = document.getElementById('phone').value;
+  let service = document.getElementById('service').value;
+
+  if(!name || !phone || !service) {
+    alert('সব ফিল্ড পূরণ করুন');
+    return;
+  }
+
+  if(participants.find(p => p.phone === phone)) {
+    alert('এই নাম্বার দিয়ে আগেই এপ্লাই করা হয়েছে');
+    return;
+  }
+
+  participants.push({name, phone, service, time: new Date().toLocaleString()});
+  localStorage.setItem('participants', JSON.stringify(participants));
+  
+  document.getElementById('count').innerText = participants.length;
+  alert('এপ্লাই সফল! 10 জন হলে লাকি ড্র হবে');
+
+  document.getElementById('name').value = '';
+  document.getElementById('phone').value = '';
+  
+  if(participants.length >= 10) {
+    document.getElementById('formDiv').style.display = 'none';
+    pickWinner();
+  }
+}
+
+function pickWinner() {
+  let winner = participants[Math.floor(Math.random() * participants.length)];
+  document.getElementById('winnerDiv').style.display = 'block';
+  document.getElementById('winnerText').innerHTML = 
+    `<strong>${winner.name}</strong><br>ফোন: ${winner.phone}<br>সার্ভিস: ${winner.service}`;
+  
+  // WhatsApp এ অটো মেসেজ যাবে আপনার কাছে
+  let msg = `কনটেস্ট বিজয়ী!%0Aনাম: ${winner.name}%0Aফোন: ${winner.phone}%0Aসার্ভিস: ${winner.service}`;
+  window.open(`https://wa.me/8801600352589?text=${msg}`, '_blank');
+}
+</script>
+</body>
+  </html>
